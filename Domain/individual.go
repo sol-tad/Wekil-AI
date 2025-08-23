@@ -1,33 +1,44 @@
 package domain
 
+import (
+	"context"
+	"time"
+
+	"go.mongodb.org/mongo-driver/bson/primitive"
+)
+
 // Individual represents a person's complete data model in the database.
 type Individual struct {
-	ID                 string   `json:"id" bson:"_id"`
-	Email              string   `json:"email" bson:"email"`
-	PasswordHash       string   `json:"-" bson:"password"` // Hidden from JSON
-	FirstName          string   `json:"firstName" bson:"firstName"`
-	LastName           string   `json:"lastName" bson:"lastName"`
-	MiddleName         string   `json:"middleName" bson:"middleName"`
-	Telephone          string   `json:"telephone" bson:"telephone"`
-	Address            string   `json:"address" bson:"address"`
-	AccountType        string   `json:"accountType" bson:"accountType"` // e.g., "individual", "admin", "organizationOwner"
-	IsVerified         bool     `json:"isVerified" bson:"isVerified"`
-	ProfileImage       string   `json:"profileImage" bson:"profileImage"`
-	Signature          string   `json:"signature" bson:"signature"`
-	VerificationImages []string `json:"verificationImages,omitempty" bson:"verificationImages,omitempty"`
+	ID                 primitive.ObjectID `json:"id,omitempty" bson:"_id,omitempty"`
+	Email              string             `json:"email" bson:"email"`
+	PasswordHash       string             `json:"-" bson:"password"` // Hidden from JSON
+	FirstName          string             `json:"first_name" bson:"first_name"`
+	LastName           string             `json:"last_name" bson:"last_name"`
+	MiddleName         string             `json:"middle_name,omitempty" bson:"middle_name,omitempty"`
+	Telephone          string             `json:"telephone,omitempty" bson:"telephone,omitempty"`
+	Address            string             `json:"address,omitempty" bson:"address,omitempty"`
+	AccountType        string             `json:"account_type" bson:"account_type"`
+	IsVerified         bool               `json:"is_verified" bson:"is_verified"`
+	ProfileImage       string             `json:"profile_image,omitempty" bson:"profile_image,omitempty"`
+	Signature          string             `json:"signature,omitempty" bson:"signature,omitempty"`
+	VerificationImages []string           `json:"verification_images,omitempty" bson:"verification_images,omitempty"`
+	CreatedAt          time.Time          `json:"created_at" bson:"created_at"`
+	UpdatedAt          time.Time          `json:"updated_at" bson:"updated_at"`
 }
 
-// CreateIndividualDTO is for receiving data when creating a new user.
-// It excludes system-generated fields like ID and isVerified.
-type CreateIndividualDTO struct {
-	Email       string `json:"email"`
-	Password    string `json:"password"`
-	FirstName   string `json:"firstName"`
-	LastName    string `json:"lastName"`
-	MiddleName  string `json:"middleName"`
-	Telephone   string `json:"telephone"`
-	VerificationImages []string `json:"verificationImages,omitempty"`
-	AccountType string `json:"accountType"` // The client provides this
+// IIndividualRepository now uses context.Context and works with the domain model.
+type IIndividualRepository interface {
+	CreateIndividual(ctx context.Context, individual *Individual) (*Individual, error)
+	FindByEmail(ctx context.Context, email string) (*Individual, error)
+	FindByID(ctx context.Context, individualID primitive.ObjectID) (*Individual, error)
+	// UpdateIndividual(ctx context.Context, individualID primitive.ObjectID, updates map[string]interface{}) (*Individual, error) // for the time being
 }
 
-
+// UpdateIndividualDTO now uses pointers and has no BSON tags.
+// the string being a pointer helps to use omitempty when editing a user's profile, meaning empty strings won't be saved as a name.
+type UpdateIndividualDTO struct {
+	FirstName  *string `json:"first_name,omitempty"`
+	LastName   *string `json:"last_name,omitempty"`
+	MiddleName *string `json:"middle_name,omitempty"`
+	Signature  *string `json:"signature,omitempty"`
+}

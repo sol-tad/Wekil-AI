@@ -1,19 +1,34 @@
 package domain
 
+import (
+	"context"
+	"time"
+
+	"go.mongodb.org/mongo-driver/bson/primitive"
+)
+
 // Organization represents an organization's complete data model.
 type Organization struct {
-	ID                 string `json:"id" bson:"_id"`
-	OwnerID            string `json:"owner_id" bson:"owner_id"`
-	OrganizationName   string `json:"organizationName" bson:"organizationName"`
-	VerificationImages string `json:"verificationImage" bson:"verificationImage"`
+	ID                 primitive.ObjectID `json:"id,omitempty" bson:"_id,omitempty"`
+	OwnerID            string             `json:"owner_id" bson:"owner_id"`
+	OrganizationName   string             `json:"organization_name" bson:"organization_name"`
+	VerificationImages []string           `json:"verification_images,omitempty" bson:"verification_images,omitempty"`
+	CreatedAt          time.Time          `json:"created_at" bson:"created_at"`
+	UpdatedAt          time.Time          `json:"updated_at" bson:"updated_at"`
 }
 
-type CreateOwnerDTO struct {
-	Email              string   `json:"email"`
-	Password           string   `json:"password"`
-	FirstName          string   `json:"firstName"`
-	LastName           string   `json:"lastName"`
-	MiddleName         string   `json:"middleName"`
-	Telephone          string   `json:"telephone"`
-	AccountType        string   `json:"accountType"` // The client provides this
+// IOrganizationRepository is the interface for organization-related database operations.
+type IOrganizationRepository interface {
+	CreateOrganization(ctx context.Context, organization *Organization) (*Organization, error)
+	FindByOwnerID(ctx context.Context, ownerID string) (*Organization, error)
+	FindByID(ctx context.Context, organizationID string) (*Organization, error)
+	// Example of an update method with context.
+	// UpdateOrganization(ctx context.Context, organizationID primitive.ObjectID, updates map[string]interface{}) (*Organization, error) // for the time being
+}
+
+// UpdateOrganizationDTO represents the data transfer object for updating an organization's profile.
+// Pointers are used to distinguish between a field being absent and a field being explicitly set to an empty value.
+type UpdateOrganizationDTO struct {
+	OrganizationName   *string  `json:"organization_name,omitempty"`
+	VerificationImages *[]string `json:"verification_images,omitempty"`
 }
