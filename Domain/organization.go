@@ -10,7 +10,7 @@ import (
 // Organization represents an organization's complete data model.
 type Organization struct {
 	ID                 primitive.ObjectID `json:"id,omitempty" bson:"_id,omitempty"`
-	OwnerID            string             `json:"owner_id" bson:"owner_id"`
+	OwnerID            primitive.ObjectID `json:"owner_id" bson:"owner_id"`
 	OrganizationName   string             `json:"organization_name" bson:"organization_name"`
 	VerificationImages []string           `json:"verification_images,omitempty" bson:"verification_images,omitempty"`
 	CreatedAt          time.Time          `json:"created_at" bson:"created_at"`
@@ -29,6 +29,6 @@ type IOrganizationRepository interface {
 // UpdateOrganizationDTO represents the data transfer object for updating an organization's profile.
 // Pointers are used to distinguish between a field being absent and a field being explicitly set to an empty value.
 type UpdateOrganizationDTO struct {
-	OrganizationName   *string  `json:"organization_name,omitempty"`
+	OrganizationName   *string   `json:"organization_name,omitempty"`
 	VerificationImages *[]string `json:"verification_images,omitempty"`
 }
