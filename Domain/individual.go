@@ -4,6 +4,8 @@ import (
 	"context"
 	"time"
 
+	"github.com/golang-jwt/jwt/v5"
+
 	"go.mongodb.org/mongo-driver/bson/primitive"
 )
 
@@ -41,4 +43,13 @@ type UpdateIndividualDTO struct {
 	LastName   *string `json:"last_name,omitempty"`
 	MiddleName *string `json:"middle_name,omitempty"`
 	Signature  *string `json:"signature,omitempty"`
+}
+
+type UserClaims struct {
+	UserID      string `json:"id"`
+	Email       string `json:"email"`
+	IsVerified  bool   `json:"is_verified"`
+	AccountType string `json:"account_type"`
+	TokenType   string `json:"token_type"` // The requested field to identify the token's type
+	jwt.RegisteredClaims
 }
