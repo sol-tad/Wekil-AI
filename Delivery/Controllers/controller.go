@@ -3,25 +3,105 @@ package controllers
 import (
 	"fmt"
 	"net/http"
+
+	domain "wekil_ai/Domain"
 	domainInterface "wekil_ai/Domain/Interfaces"
 
 	"github.com/gin-gonic/gin"
 )
 
 type UserController struct {
-	useCase domainInterface.IUserUseCase
+	userUseCase domainInterface.IUserUseCase
+}
+
+// RegisterIndividual implements domain.IUserController.
+func (u *UserController) RegisterIndividualOnly(ctx *gin.Context) {
+	var unverifiedUser domain.UnverifiedUserDTO
+	if err := ctx.ShouldBindJSON(&unverifiedUser); err != nil {
+		ctx.AbortWithStatusJSON(http.StatusBadRequest, gin.H{
+			"success": false,
+			"data": gin.H{
+				"error": err.Error(),
+			},
+		})
+		return
+	}
+	_, err := u.userUseCase.StoreUserInOTPColl(&unverifiedUser)
+	if err != nil {
+		ctx.AbortWithStatusJSON(http.StatusInternalServerError, gin.H{
+			"success": false,
+			"data": gin.H{
+				"error": err.Error(),
+			},
+		})
+		return
+	}
+	// send the otp using email
+	ctx.IndentedJSON(http.StatusCreated, gin.H{
+		"success": true,
+		"data": gin.H{
+			"message": "Otp has been sent. Please verify your email.",
+		},
+	})
+}
+
+// RegisterOrganization implements domain.IUserController.
+func (u *UserController) RegisterWithOrganization(ctx *gin.Context) {
+	//! Need Special DTO
+
+	panic("unimplemented")
+}
+
+// VerfiyOTPRequest implements domain.IUserController.
+func (u *UserController) VerfiyOTPRequest(ctx *gin.Context) {
+	var emailOTP domain.EmailOTP
+	if err := ctx.ShouldBindJSON(&emailOTP); err != nil {
+		ctx.AbortWithStatusJSON(http.StatusBadRequest, gin.H{
+			"success": false,
+			"data": gin.H{
+				"error": err.Error(),
+			},
+		})
+		return
+	}
+	userInfo, err := u.userUseCase.ValidOTPRequest(&emailOTP)
+	if err != nil {
+		ctx.AbortWithStatusJSON(http.StatusBadRequest, gin.H{ // Changed to StatusBadRequest for invalid requests
+			"success": false,
+			"data": gin.H{
+				"error": err.Error(),
+			},
+		})
+		return
+	}
+	_, _, err = u.userUseCase.StoreUserOrgInMainColl(userInfo)
+	if err != nil {
+		ctx.AbortWithStatusJSON(http.StatusInternalServerError, gin.H{
+			"success": false,
+			"data": gin.H{
+				"error": err.Error(),
+			},
+		})
+		return
+	}
+	ctx.IndentedJSON(http.StatusAccepted, gin.H{
+		"success": true,
+		"data": gin.H{
+			"message": "Email successfully verified.",
+		},
+	})
 }
 
 // RefreshTokenHandler implements domain.IController.
 func (u *UserController) RefreshTokenHandler(ctx *gin.Context) {
 	// get refresh token from cookie
-	refreshToken, err := ctx.Cookie("WEKIL-API-REFRESH-TOKEN") //? don't forget to make the string in the cookie to a const
+	refreshToken, err := ctx.Cookie("WEKIL-API-REFRESH-TOKEN") //! don't forget to make the string in the cookie to a const
 	if err != nil {
 		ctx.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{"error": "Refresh token cookie not found"})
 		return
 	}
 	// validate refresh token and if the refresh token is valid then
-	accessToken, err := u.useCase.ReSendAccessToken(refreshToken)
+	accessToken, err := u.userUseCase.ReSendAccessToken(refreshToken)
 	if err != nil {
 		ctx.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{"error": err.Error()})
 		return
@@ -32,6 +112,8 @@ func (u *UserController) RefreshTokenHandler(ctx *gin.Context) {
 
 }
 
-func NewUserController() domainInterface.IController {
-	return &UserController{}
+func NewUserController(userUseCase_ domainInterface.IUserUseCase) domainInterface.IUserController {
+	return &UserController{
+		userUseCase: userUseCase_,
+	}
 }
