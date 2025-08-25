@@ -29,7 +29,6 @@ type Individual struct {
 	IsVerified         bool               `json:"is_verified" bson:"is_verified"`
 	ProfileImage       string             `json:"profile_image,omitempty" bson:"profile_image,omitempty"`
 	Signature          string             `json:"signature,omitempty" bson:"signature,omitempty"`
-	VerificationImages []string           `json:"verification_images,omitempty" bson:"verification_images,omitempty"`
 	CreatedAt          time.Time          `json:"created_at" bson:"created_at"`
 	UpdatedAt          time.Time          `json:"updated_at" bson:"updated_at"`
 }
@@ -69,7 +68,6 @@ type UnverifiedUserDTO struct {
 	LastName           string             `json:"lastName" bson:"last_name"`
 	MiddleName         string             `json:"middleName,omitempty" bson:"middle_name,omitempty"`
 	Telephone          string             `json:"telephone,omitempty" bson:"telephone,omitempty"`
-	VerificationImages []string           `json:"NationalID,omitempty" bson:"verification_images,omitempty"`
 	AccountType        string             `json:"accountType" bson:"account_type"`
 	OTP                string             `json:"otp,omitempty" bson:"otp,omitempty"`
 	ExpiresAt          time.Time          `json:"expiresAt" bson:"expires_at"`

@@ -15,7 +15,6 @@ func ToIndividual(u *domain.UnverifiedUserDTO) *domain.Individual {
 		MiddleName:         u.MiddleName,
 		Telephone:          u.Telephone,
 		AccountType:        u.AccountType,
-		VerificationImages: u.VerificationImages,
 		// New fields for the Individual struct, initialized to default values
 		IsVerified:   false, // Setting to true as this conversion implies verification
 		Address:      "",   // Add logic to get this value if needed

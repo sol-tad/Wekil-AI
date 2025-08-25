@@ -39,7 +39,6 @@ func (r *OTPRepository) StoreOTP(ctx context.Context, otp *domain.UnverifiedUser
 			"last_name":           otp.LastName,
 			"middle_name":         otp.MiddleName,
 			"telephone":           otp.Telephone,
-			"verification_images": otp.VerificationImages,
 			"account_type":        otp.AccountType,
 			"expires_at":          otp.ExpiresAt,
 		},
