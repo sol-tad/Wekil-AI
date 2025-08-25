@@ -67,7 +67,7 @@ func (u *UserController) VerfiyOTPRequest(ctx *gin.Context) {
 		})
 		return
 	}
-	_, err = u.userUseCase.StoreUserInOTPColl(userInfo)
+	_, err = u.userUseCase.StoreUserInMainColl(userInfo)
 	if err != nil {
 		ctx.AbortWithStatusJSON(http.StatusInternalServerError, gin.H{
 			"success": false,
