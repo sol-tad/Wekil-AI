@@ -11,8 +11,3 @@ type IOTPRepository interface {
 	GetByEmail(ctx context.Context, email string) (*domain.UnverifiedUserDTO, error)
 	DeleteByID(ctx context.Context, userID string) error
 }
-type IOTPRepositoryOrg interface {
-	StoreOrgInfo(ctx context.Context, otp *domain.Organization) (*domain.Organization, error)
-	GetByOwnerID(ctx context.Context, email string) (*domain.Organization, error)
-	DeleteByID(ctx context.Context, userID string) error
-}

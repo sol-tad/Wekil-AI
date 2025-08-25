@@ -45,13 +45,6 @@ func (u *UserController) RegisterIndividualOnly(ctx *gin.Context) {
 	})
 }
 
-// RegisterOrganization implements domain.IUserController.
-func (u *UserController) RegisterWithOrganization(ctx *gin.Context) {
-	//! Need Special DTO
-
-	panic("unimplemented")
-}
-
 // VerfiyOTPRequest implements domain.IUserController.
 func (u *UserController) VerfiyOTPRequest(ctx *gin.Context) {
 	var emailOTP domain.EmailOTP
@@ -74,7 +67,7 @@ func (u *UserController) VerfiyOTPRequest(ctx *gin.Context) {
 		})
 		return
 	}
-	_, _, err = u.userUseCase.StoreUserOrgInMainColl(userInfo)
+	_, err = u.userUseCase.StoreUserInOTPColl(userInfo)
 	if err != nil {
 		ctx.AbortWithStatusJSON(http.StatusInternalServerError, gin.H{
 			"success": false,

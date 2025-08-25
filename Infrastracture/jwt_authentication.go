@@ -18,13 +18,7 @@ type JWTAuthentication struct {
 	signingKey []byte
 }
 
-// NewJWTAuthentication creates a new JWT authentication service instance.
-// The signing key should be a strong, secret key.
-func NewJWTAuthentication(signingKey string) domainInterface.IAuthentication {
-	return &JWTAuthentication{
-		signingKey: []byte(signingKey),
-	}
-}
+
 
 // GenerateToken creates a new signed token with the given claims and type.
 // It sets the correct expiration time based on the tokenType.
@@ -86,4 +80,12 @@ func (j *JWTAuthentication) ParseTokenToClaim(tokenString string) (*domain.UserC
 
 	// Return the claims if the token is valid.
 	return claims, nil
+}
+
+// NewJWTAuthentication creates a new JWT authentication service instance.
+// The signing key should be a strong, secret key.
+func NewJWTAuthentication(signingKey string) domainInterface.IAuthentication {
+	return &JWTAuthentication{
+		signingKey: []byte(signingKey),
+	}
 }

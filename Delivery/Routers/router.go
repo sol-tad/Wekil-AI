@@ -13,7 +13,7 @@ func Router(uc domain.IUserController) {
 	mainRouter.POST("/api/auth/refresh",uc.RefreshTokenHandler)
 	mainRouter.POST("/api/auth/verify-otp",uc.VerfiyOTPRequest)
 	mainRouter.POST("/api/auth/register/individual",uc.RegisterIndividualOnly)
-	mainRouter.POST("/api/auth/register/organization",uc.RegisterWithOrganization)
+		
 
 	mainRouter.Run()	
 }
