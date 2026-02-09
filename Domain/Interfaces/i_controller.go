@@ -2,6 +2,8 @@ package domain
 
 import "github.com/gin-gonic/gin"
 
-type IController interface {
+type IUserController interface {
 	RefreshTokenHandler(ctx *gin.Context)
+	VerfiyOTPRequest(ctx *gin.Context)
+	RegisterIndividualOnly(ctx *gin.Context)
 }
